@@ -69,8 +69,7 @@ PostBuild rules (v1.13):
 
 ## Workspace Resolution Ladder (v1.12)
 
-`ROOT` no longer comes only from `--workspace=`. `TArgsParser.ResolveWorkspace`
-implements the precedence ladder of
+`TArgsParser.ResolveWorkspace` resolves `ROOT` with the precedence ladder of
 [`W:\cmx-slots\lib\MARKER-CONTRACT.md`](../../cmx-slots/lib/MARKER-CONTRACT.md)
 §5.3 using the shared unit `CmxWorkspace.Detect.pas`:
 
@@ -91,7 +90,7 @@ One pass over every argument in `TArgsParser.Parse`, no positional assumptions:
 
 - **`--version` / `--help` are informational in ANY position** — detected by `TArgsParser.DetectInfoRequest` (called from the `.dpr` *before* `Parse`), print and exit 0 **without compiling**. Leftmost wins if both appear. `--help` emits JSON too (`TJSONOutput.Help`: usage, notes, exit codes, options table): stdout of this tool is always machine-readable.
 - **Unknown argument ⇒ `invalid` (exit 2), naming it.** Before, anything unrecognized was silently dropped, so a typo like `--workpsace=ROOT` produced a *canonical* build from inside a slot.
-- **The project is the first argument that is neither an option nor a legacy positional keyword** (`DEBUG`/`RELEASE`/`WIN32`/`WIN64`/`TEST`) — no longer forced to `ParamStr(1)`, so the slot guard's own `--workspace=ROOT <project>` template parses. A second non-option argument is an error.
+- **The project is the first argument that is neither an option nor a legacy positional keyword** (`DEBUG`/`RELEASE`/`WIN32`/`WIN64`/`TEST`) — it can be in any position, so the slot guard's own `--workspace=ROOT <project>` template parses. A second non-option argument is an error.
 - Single source of truth for the informational flag names: `TArgsParser.InfoFlagOf`, used by both the pre-parse scan and the parse loop (so they are never reported as unknown).
 
 ## Version Identity (v1.11)
@@ -123,7 +122,7 @@ PostBuild is `postbuild_error`, exit `1`. When each rule landed: `CHANGELOG.md`.
 | `hints` | Compiled successfully, only hints |
 | `warnings` | Compiled successfully, warnings present |
 | `error` | Compilation failed |
-| `output_locked` | **NOT a successful build.** Output binary locked by another process → `/t:rebuild` Clean failed, build aborted **before compiling**, sources **NOT compiled** (`errors` is 0, or 1 for the `MSB3061` that names the locked file: it says nothing about the code). Also printed as a `[delphi-compiler] NOT A BUILD …` line on **stderr**. |
+| `output_locked` | **NOT a successful build.** The output binary was not rewritten by this run, most likely because another process holds it: with `/t:rebuild` the Clean step aborts **before compiling**; with the default `/t:build` the linker cannot rewrite the file. Treat the sources as **NOT compiled** (`errors` is 0, or 1 for the `MSB3061` that names the locked file: it says nothing about the code). Also printed as a `[delphi-compiler] NOT A BUILD …` line on **stderr**. |
 | `prebuild_error` | PreBuild event failed (compilation not attempted) |
 | `postbuild_error` | Sources compiled but the PostBuild event failed — NOT a pass (exit 1) |
 | `invalid` | Bad command-line arguments |
