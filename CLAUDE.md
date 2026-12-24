@@ -122,7 +122,7 @@ PostBuild is `postbuild_error`, exit `1`. When each rule landed: `CHANGELOG.md`.
 | `hints` | Compiled successfully, only hints |
 | `warnings` | Compiled successfully, warnings present |
 | `error` | Compilation failed |
-| `output_locked` | **NOT a successful build.** The output binary was not rewritten by this run, most likely because another process holds it: with `/t:rebuild` the Clean step aborts **before compiling**; with the default `/t:build` the linker cannot rewrite the file. Treat the sources as **NOT compiled** (`errors` is 0, or 1 for the `MSB3061` that names the locked file: it says nothing about the code). Also printed as a `[delphi-compiler] NOT A BUILD …` line on **stderr**. |
+| `output_locked` | **NOT a successful build.** The output binary was not rewritten by this run, most likely because another process holds it: with `/t:rebuild` the Clean step aborts **before compiling**. With the default `/t:build` a locked output normally gives `error` with `F2039` instead: also a lock, not a source error. Treat the sources as **NOT compiled** (`errors` is 0, or 1 for the `MSB3061` that names the locked file: it says nothing about the code). Also printed as a `[delphi-compiler] NOT A BUILD …` line on **stderr**. |
 | `prebuild_error` | PreBuild event failed (compilation not attempted) |
 | `postbuild_error` | Sources compiled but the PostBuild event failed — NOT a pass (exit 1) |
 | `invalid` | Bad command-line arguments |
